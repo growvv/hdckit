@@ -339,7 +339,7 @@ class Connection {
         try {
           const result = JSON.parse(message.toString())
           if (result.exception) {
-            reject(new Error(result.exception.message))
+            reject(buildUiDriverExceptionError(result.exception))
           } else {
             resolve({ sessionId, result: result.result })
           }
@@ -360,6 +360,40 @@ class Connection {
 
     this.buffer = buffer
   }
+}
+
+function buildUiDriverExceptionError(exception: any): Error {
+  if (!exception || typeof exception !== 'object') {
+    return new Error(`UiDriver exception: ${String(exception)}`)
+  }
+
+  const code = 'code' in exception ? String(exception.code) : ''
+  const name =
+    typeof exception.name === 'string' && exception.name ? exception.name : 'Error'
+  const message =
+    typeof exception.message === 'string' && exception.message
+      ? exception.message
+      : String(exception.message || '')
+  const remoteStack =
+    typeof exception.stack === 'string' && exception.stack
+      ? exception.stack
+      : ''
+
+  const details = [
+    `UiDriver exception`,
+    code ? `code=${code}` : '',
+    `name=${name}`,
+    `message=${message || '<empty>'}`,
+    remoteStack ? `stack=${remoteStack}` : 'stack=<empty>',
+  ]
+    .filter(Boolean)
+    .join(' | ')
+
+  const error = new Error(details)
+  error.name = name
+  ;(error as any).code = code || undefined
+  ;(error as any).exception = exception
+  return error
 }
 
 function getSdkVersion(raw: string) {
