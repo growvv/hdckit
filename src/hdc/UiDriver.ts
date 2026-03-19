@@ -353,7 +353,9 @@ class Connection {
         this.onMessage(sessionId, message)
       }
 
-      buffer = this.buffer.subarray(totalLength)
+      // Consume from the in-loop buffer; using this.buffer here can drop or corrupt
+      // messages when multiple packets arrive in the same chunk.
+      buffer = buffer.subarray(totalLength)
     }
 
     this.buffer = buffer
