@@ -104,6 +104,65 @@ export default class UiDriver extends Emitter {
   getDisplaySize() {
     return this.send('CtrlCmd', 'getDisplaySize').then(({ result }) => result)
   }
+  async pressBack() {
+    await this.send('callHypiumApi', 'pressBack', [])
+  }
+  async pressHome() {
+    await this.send('callHypiumApi', 'pressHome', [])
+  }
+  async triggerKey(keyCode: number) {
+    await this.send('callHypiumApi', 'triggerKey', [keyCode])
+  }
+  async triggerCombineKeys(
+    keyCode: number,
+    keyCode2: number,
+    keyCode3?: number
+  ) {
+    const args = [keyCode, keyCode2]
+    if (typeof keyCode3 === 'number') {
+      args.push(keyCode3)
+    }
+    await this.send('callHypiumApi', 'triggerCombineKeys', args)
+  }
+  async click(x: number, y: number) {
+    await this.send('callHypiumApi', 'click', [x, y])
+  }
+  async doubleClick(x: number, y: number) {
+    await this.send('callHypiumApi', 'doubleClick', [x, y])
+  }
+  async longClick(x: number, y: number) {
+    await this.send('callHypiumApi', 'longClick', [x, y])
+  }
+  async swipe(
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number,
+    speed: number
+  ) {
+    await this.send('callHypiumApi', 'swipe', [
+      startX,
+      startY,
+      endX,
+      endY,
+      speed,
+    ])
+  }
+  async drag(
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number,
+    speed: number
+  ) {
+    await this.send('callHypiumApi', 'drag', [
+      startX,
+      startY,
+      endX,
+      endY,
+      speed,
+    ])
+  }
   async touchDown(x: number, y: number) {
     await this.send('Gestures', 'touchDown', { x, y })
   }

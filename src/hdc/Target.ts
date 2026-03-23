@@ -1,6 +1,7 @@
 import Client from './Client'
 import GetParametersCommand from './command/GetParametersCommand'
 import contain from 'licia/contain'
+import trim from 'licia/trim'
 import waitUntil from 'licia/waitUntil'
 import ShellCommand from './command/ShellCommand'
 import singleton from 'licia/singleton'
@@ -36,6 +37,16 @@ export default class Target {
     return this.transport().then((transport) =>
       new ShellCommand(transport).execute(command)
     )
+  }
+  async shellReadAll(command: string) {
+    const connection = await this.shell(command)
+    return (await connection.readAll()).toString()
+  }
+  async getParameter(name: string) {
+    return trim(await this.shellReadAll(`param get ${name}`))
+  }
+  getDeviceType() {
+    return this.getParameter('const.product.devicetype')
   }
   sendFile(local: string, remote: string) {
     return new FileSendCommand(
