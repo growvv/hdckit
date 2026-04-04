@@ -11,6 +11,7 @@
     "ci": "npm run lint && npm run build",
     "dev": "tsc -w",
     "build": "tsc",
+    "test": "npm run build && node test/uiDriverOptions.js",
     "prepare": "npm run build",
     "format": "lsla prettier \"src/**/*.ts\" \"test/**/*.js\" \"*.js\" --write",
     "lint": "eslint \"src/**/*.ts\""

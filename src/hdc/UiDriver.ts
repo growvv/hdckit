@@ -19,6 +19,12 @@ const SDK_PATH = path.join(
 const SDK_VERSION = '1.1.0'
 const AGENT_PATH = '/data/local/tmp/agent.so'
 
+type CaptureScreenOptions = {
+  scale?: number
+  width?: number
+  height?: number
+}
+
 export default class UiDriver extends Emitter {
   private readonly target: Target
   private connection: Connection = null
@@ -73,11 +79,9 @@ export default class UiDriver extends Emitter {
   }
   async startCaptureScreen(
     callback: (message: Buffer) => void,
-    options: { scale: number } = { scale: 1 }
+    options: CaptureScreenOptions = {}
   ) {
-    if (options.scale >= 1 || options.scale <= 0) {
-      delete options.scale
-    }
+    options = await this.normalizeCaptureOptions(options)
     const { sessionId } = await this.send('Captures', 'startCaptureScreen', {
       options,
     })
@@ -103,6 +107,42 @@ export default class UiDriver extends Emitter {
   }
   getDisplaySize() {
     return this.send('CtrlCmd', 'getDisplaySize').then(({ result }) => result)
+  }
+  private async normalizeCaptureOptions(
+    options: CaptureScreenOptions
+  ): Promise<CaptureScreenOptions> {
+    const normalizedOptions = { ...options }
+    const width = Number(normalizedOptions.width)
+    const height = Number(normalizedOptions.height)
+    if (width > 0 || height > 0) {
+      delete normalizedOptions.scale
+      return normalizedOptions
+    }
+
+    const scale = Number(normalizedOptions.scale)
+    if (scale >= 1 || scale <= 0) {
+      delete normalizedOptions.scale
+      return normalizedOptions
+    }
+
+    const displaySize = await this.getDisplaySize().catch(() => null)
+    const displayWidth = Number(displaySize?.width)
+    const displayHeight = Number(displaySize?.height)
+    if (
+      !Number.isFinite(displayWidth) ||
+      !Number.isFinite(displayHeight) ||
+      displayWidth <= 0 ||
+      displayHeight <= 0
+    ) {
+      delete normalizedOptions.scale
+      return normalizedOptions
+    }
+
+    normalizedOptions.width = Math.max(1, Math.round(displayWidth * scale))
+    normalizedOptions.height = Math.max(1, Math.round(displayHeight * scale))
+    delete normalizedOptions.scale
+
+    return normalizedOptions
   }
   async pressBack() {
     await this.send('callHypiumApi', 'pressBack', [])
